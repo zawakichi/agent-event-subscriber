@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+config.local.json
+data/
+node_modules/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

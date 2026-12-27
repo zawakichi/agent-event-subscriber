@@ -1,4 +1,4 @@
-# AI Agent 向けイベントサブスクライバー仕様案
+# AI Agent 向けイベントサブスクライバー仕様
 
 ## 目的
 
@@ -83,6 +83,20 @@ Meet の文字起こし先は主催者の Drive 内の `Google Meet` 配下に�
 - ローカルコマンドは設定済みの実行ファイルと引数を使い、ジョブの JSON を標準入力に渡す。シェル展開を介さず、明示した作業ディレクトリで実行する。部分的に変更した可能性がある失敗はジョブとして残し、運用者が差分を確認してから再実行する。
 - 本番では永続ディスク上の SQLite と単一サービスプロセスを使う。状態確認とジョブの再投入を CLI で扱う。標準ログにはイベント本文や認証情報を出さず、ジョブ ID と状態を出す。
 - 対象チャンネルやフォルダへ書き込める人が Agent を起動し得る。書き込みを伴う購読は運用者が許可した対象に限定する。入力本文は作業の資料として扱い、Agent の権限は作業用チェックアウトに合わせて設定する。
+
+### 配送ジョブの状態
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending
+  pending --> running: worker claims
+  running --> done: HTTP 2xx or exit 0
+  running --> pending: retryable HTTP failure
+  running --> failed: permanent failure or retry limit
+  failed --> pending: operator retry
+```
+
+`src/store.js` が状態遷移を保存し、`src/worker.js` が配送結果に応じて更新する。実行中のサービスが停止した場合、再起動時に HTTP ジョブは残り試行回数があれば再投入する。コマンドジョブは失敗として残す。
 
 ## リリース条件
 

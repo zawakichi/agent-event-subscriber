@@ -1,0 +1,32 @@
+{
+  "database": "./data/events.sqlite",
+  "connections": {
+    "team-meet": {
+      "source": "google-drive",
+      "folderId": "REPLACE_WITH_FOLDER_ID",
+      "recursive": false,
+      "intervalMs": 60000,
+      "clientIdEnv": "GOOGLE_CLIENT_ID",
+      "clientSecretEnv": "GOOGLE_CLIENT_SECRET",
+      "refreshTokenEnv": "GOOGLE_REFRESH_TOKEN"
+    }
+  },
+  "targets": {
+    "development-agent": {
+      "kind": "command",
+      "command": "/absolute/path/to/agent-event-subscriber/examples/run-codex.sh",
+      "args": ["/absolute/path/to/private/job-results"],
+      "cwd": "/absolute/path/to/disposable-app-checkout"
+    }
+  },
+  "subscriptions": [
+    {
+      "id": "meeting-development-tasks",
+      "connection": "team-meet",
+      "types": ["document.added"],
+      "target": "development-agent",
+      "startsWith": { "name": "開発定例" },
+      "instruction": "Agentic Harness の autonomous-run を使ってください。議事録から、合意済みで受入条件が明確なバグ修正・実装タスクを見つけ、この作業用チェックアウトで実装・検証してください。対象タスクがない場合や要件が曖昧な場合は、確認事項を出力してください。変更とテスト結果を報告してください。コミット、push、PR 作成は許可されていません。"
+    }
+  ]
+}

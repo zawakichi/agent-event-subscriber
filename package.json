@@ -1,0 +1,11 @@
+{
+  "name": "agent-event-subscriber",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/cli.js serve",
+    "test": "node --test"
+  }
+}
