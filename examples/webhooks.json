@@ -1,0 +1,53 @@
+{
+  "connections": {
+    "github-team": { "source": "github", "secretEnv": "GITHUB_WEBHOOK_SECRET" },
+    "slack-team": { "source": "slack", "secretEnv": "SLACK_SIGNING_SECRET" },
+    "discord-team": {
+      "source": "discord",
+      "channelId": "123456789012345678",
+      "tokenEnv": "DISCORD_BOT_TOKEN",
+      "intervalMs": 30000
+    },
+    "other-saas": { "source": "webhook", "secretEnv": "OTHER_WEBHOOK_SECRET" }
+  },
+  "targets": {
+    "agent": {
+      "kind": "http",
+      "url": "https://agent.example.com/jobs",
+      "authorizationEnv": "AGENT_AUTHORIZATION"
+    }
+  },
+  "subscriptions": [
+    {
+      "id": "new-github-issue",
+      "connection": "github-team",
+      "types": ["issues.opened"],
+      "target": "agent",
+      "equals": { "repository": "example/team-app" },
+      "instruction": "Triage the issue and list the steps needed to reproduce it."
+    },
+    {
+      "id": "slack-mention",
+      "connection": "slack-team",
+      "types": ["app_mention"],
+      "target": "agent",
+      "equals": { "teamId": "T0123EXAMPLE", "channelId": "C0123EXAMPLE" },
+      "instruction": "Summarize the request and identify open questions."
+    },
+    {
+      "id": "discord-inbox",
+      "connection": "discord-team",
+      "types": ["message.created"],
+      "target": "agent",
+      "startsWith": { "content": "Bug:" },
+      "instruction": "Triage the reported bug and identify missing information."
+    },
+    {
+      "id": "other-service",
+      "connection": "other-saas",
+      "types": ["work.created"],
+      "target": "agent",
+      "instruction": "Summarize the work item and suggest acceptance criteria."
+    }
+  ]
+}
